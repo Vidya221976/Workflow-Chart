@@ -1,0 +1,647 @@
+{
+  "name": "T4 - Enquiry Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Parent Enquiry Form",
+        "formDescription": "Submit your enquiry and it will be routed.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "Name",
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldName": "Email",
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldName": "Enquiry",
+              "fieldLabel": "Enquiry",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.4,
+      "position": [
+        -688,
+        -80
+      ],
+      "id": "f8cd9dab-c421-4366-9b99-43e959d7cab5",
+      "name": "Parent Enquiry Form",
+      "webhookId": "acb0a43c-1531-4ea4-bb0a-22ada3bb5b9c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2edc9b3-c52e-470b-aed0-8fdbba7dbb95",
+              "name": "enquiry",
+              "value": "={{ $json.Enquiry }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -80
+      ],
+      "id": "18f26ebe-7aa6-4bad-bd5a-1e41e1d67236",
+      "name": "Check Enquiry"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify the enquiry:\n{{ $json.enquiry }}\n\nInto exactly ONE category:\n\nAdmissions\nFinance\nPortal\nMedical\n\nReturn ONLY the category name.\n\nValid responses:\nAdmissions\nFinance\nPortal\nMedical\n\nDo not provide explanations.\nDo not provide reasons.\nDo not provide any other text.",
+        "options": {
+          "systemMessage": "You are a school administration assistant.\n\nClassify messages into EXACTLY one category:\n\nadmissions\nfinance\nportal\nmedical\nother\n\nGenerate a short reason explaining why.\n\nReturn only structured output."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "65b31a52-ee09-43fd-bd58-7201a5f20695",
+      "name": "Parent Enquiry Classifier"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2d37bcc-debe-46f2-a7f0-72fde6c4597f",
+              "name": "=category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "17457b8f-4437-407d-accb-0d8c4fee93fc",
+              "name": "responseText",
+              "value": "Thank you for your admissions enquiry. A member of the Admissions Team will contact you shortly.",
+              "type": "string"
+            },
+            {
+              "id": "496a0abf-83a0-46b4-88f8-413d00c44bce",
+              "name": "originalMessage",
+              "value": "={{ $json.enquiry }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        -176
+      ],
+      "id": "13bd70a1-c576-49ef-833d-6337fcb1af29",
+      "name": "Admissions"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6af1ad8c-f5af-4c6c-9a7b-d487ac690d67",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "7deadba9-e4e1-472a-8bd1-0bb72e78e0f7",
+              "name": "responseText",
+              "value": "Thank you for contacting the Finance Team. Your enquiry has been received and will be reviewed shortly.",
+              "type": "string"
+            },
+            {
+              "id": "0f9fcb1a-0903-48e0-a2bb-6dff1ad42c67",
+              "name": "originalMessage",
+              "value": "={{ $json.enquiry }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        -32
+      ],
+      "id": "ec71ca4b-556f-4f6d-8ccc-0b016da948cb",
+      "name": "Finance"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "864df554-6629-4f8e-bd30-198338e769a4",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "4d31b290-31ea-4fb3-a3f4-51aafc1745a2",
+              "name": "responseText",
+              "value": "Thank you for contacting Parent Portal Support. We will investigate your issue and respond shortly.",
+              "type": "string"
+            },
+            {
+              "id": "391571bd-a4bf-4694-a8de-28b84056f311",
+              "name": "originalMessage",
+              "value": "={{ $json.enquiry }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        144
+      ],
+      "id": "eecc4788-a721-4b4a-985d-90c67b6ce761",
+      "name": "Portal"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        576,
+        -79.96509185484803
+      ],
+      "id": "a1160d46-f908-4444-85dc-7528acf0a3b4",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca405115-0815-46a7-8012-25274530c89e",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "684158da-c5d9-44c7-812c-7ca6a7a9ef68",
+              "name": "responseText",
+              "value": "Thank you for your medical enquiry. The Medical Team has been notified.",
+              "type": "string"
+            },
+            {
+              "id": "198d6a9f-5476-478a-ab16-4d4a86750037",
+              "name": "originalMessage",
+              "value": "={{ $json.enquiry }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        -320
+      ],
+      "id": "385d12e3-5c06-4076-9f69-88a6a808281b",
+      "name": "Medical"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe1d1d37-94a6-486f-8c3b-d8c23f24a9ca",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "4b2709eb-4e5b-442b-bb32-055aa2bc90d9",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "639fc4a6-4773-46a9-8ef5-376ac70b70db",
+              "name": "responseText",
+              "value": "={{ $json.responseText }}",
+              "type": "string"
+            },
+            {
+              "id": "0b37e630-94f5-483e-b8ca-977bf940df4d",
+              "name": "enquiry",
+              "value": "={{ $json.originalMessage }}",
+              "type": "string"
+            },
+            {
+              "id": "3d6bdbb1-67e9-4540-9172-d1f48a377e26",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        -47.965091854848026
+      ],
+      "id": "34cdb613-1578-4d04-87de-e2f2ddd8f97c",
+      "name": "Log Record"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Enquiry Received",
+        "completionMessage": "=Request Type: {{$json.category}}\n\nResponse:\n\n{{$json.responseText}}\n\nYour enquiry has been routed to the appropriate team.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        -47.965091854848026
+      ],
+      "id": "da243327-ff79-4528-b18e-76d1d262a910",
+      "name": "Completion",
+      "webhookId": "388a6f9b-740a-4d18-9f6f-21b55d07b4c2"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Manual Review Required",
+        "completionMessage": "Thank you for your enquiry.\n\nYour message could not be automatically categorised and has been forwarded for manual review.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        304
+      ],
+      "id": "ea924851-4a54-4e52-adda-a7905e98c985",
+      "name": "Completion1",
+      "webhookId": "e0acea4c-10e2-4ef8-a97a-9fab2e553e0e"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "maxOutputTokens": 2048
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "254a93d8-6799-4acc-b657-8b2f8791b501",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RdPYFC4pJQGgiz1M",
+          "name": "Google Gemini(PaLM) Api account 50"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Medical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7265f36c-4aff-4c1b-80cb-2b2b7b633c29"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7bac38f3-bd32-4bef-8b47-29f50a98c904",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Admissions",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "542fb19a-c7b7-4a01-a47e-8928d79dc8fb",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Finance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2207cf1b-d692-411c-b106-f4c578c76dd6",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Portal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        128,
+        -119.96509185484803
+      ],
+      "id": "76a4a5bd-b8c5-4c92-b8b2-293b77bc0ae3",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6af1ad8c-f5af-4c6c-9a7b-d487ac690d67",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "7deadba9-e4e1-472a-8bd1-0bb72e78e0f7",
+              "name": "responseText",
+              "value": "Thank you for contacting the Finance Team. Your enquiry has been received and will be reviewed shortly.",
+              "type": "string"
+            },
+            {
+              "id": "0f9fcb1a-0903-48e0-a2bb-6dff1ad42c67",
+              "name": "originalMessage",
+              "value": "={{ $json.enquiry }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        536.034908145152
+      ],
+      "id": "7d0f4ca9-b878-4142-a811-1b958054e0a8",
+      "name": "Finance1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Parent Enquiry Form": {
+      "main": [
+        [
+          {
+            "node": "Check Enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Parent Enquiry Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parent Enquiry Classifier": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Admissions": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Portal": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Medical": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Log Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Record": {
+      "main": [
+        [
+          {
+            "node": "Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Parent Enquiry Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Medical",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Admissions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Portal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completion1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c23f7112-8da9-49e4-aff4-7da46d14ee6b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3bab99680ab3f4deac18e6168055460b5d92b7fab4ca1451e5897cbaf4893448"
+  },
+  "id": "xK9Sx2Xrz_hvsd6HW9pmm",
+  "tags": []
+}
